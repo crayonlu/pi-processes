@@ -1,18 +1,21 @@
 {
-  "name": "pi-processes-git-bash",
+  "name": "pi-processes",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
   "private": false,
+  "description": "Manage background processes from Pi without blocking the conversation. Async bash/shell execution with lifecycle + log-watch callbacks to the agent. Fork of pi-processes-git-bash retargeted to @earendil-works/* (Linux + macOS + Windows/Git Bash).",
   "keywords": [
     "pi-package",
     "pi-extension",
     "pi",
-    "processes"
+    "processes",
+    "background",
+    "async"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/nikiforovall/pi-processes-git-bash"
+    "url": "https://github.com/NikiforovAll/pi-processes-git-bash"
   },
   "pi": {
     "extensions": [
@@ -20,8 +23,7 @@
     ],
     "skills": [
       "./skills/pi-processes"
-    ],
-    "video": "https://assets.aliou.me/pi-extensions/demos/pi-processes.mp4"
+    ]
   },
   "publishConfig": {
     "access": "public"
@@ -29,51 +31,32 @@
   "files": [
     "src",
     "skills",
-    "README.md",
-    "CONTRIBUTING.md"
+    "README.md"
   ],
-  "dependencies": {
-    "@aliou/pi-utils-settings": "^0.10.0",
-    "@aliou/pi-utils-ui": "^0.1.0",
-    "@aliou/sh": "^0.1.0",
-    "typebox": "^1.0.0"
-  },
-  "peerDependencies": {
-    "@mariozechner/pi-coding-agent": "0.72.1",
-    "@mariozechner/pi-tui": "0.72.1"
-  },
-  "devDependencies": {
-    "@aliou/biome-plugins": "^0.3.2",
-    "@biomejs/biome": "^2.3.13",
-    "@mariozechner/pi-ai": "0.72.1",
-    "@mariozechner/pi-coding-agent": "0.72.1",
-    "@types/node": "^25.0.10",
-    "husky": "^9.1.7",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.18"
-  },
-  "pnpm": {
-    "overrides": {
-      "@mariozechner/pi-ai": "$@mariozechner/pi-coding-agent",
-      "@mariozechner/pi-tui": "$@mariozechner/pi-coding-agent"
-    }
-  },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "lint": "biome check",
-    "format": "biome check --write",
-    "check:lockfile": "pnpm install --frozen-lockfile --ignore-scripts",
-    "prepare": "[ -d .git ] && husky || true",
-    "test": "vitest run",
-    "release": "pnpm publish --access public"
+    "test": "vitest run"
   },
-  "packageManager": "pnpm@10.26.1",
+  "dependencies": {},
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
   "peerDependenciesMeta": {
-    "@mariozechner/pi-coding-agent": {
-      "optional": true
-    },
-    "@mariozechner/pi-tui": {
-      "optional": true
-    }
+    "@earendil-works/pi-ai": { "optional": true },
+    "@earendil-works/pi-coding-agent": { "optional": true },
+    "@earendil-works/pi-tui": { "optional": true },
+    "typebox": { "optional": true }
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "@types/node": "^25.0.10",
+    "typebox": "*",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   }
 }

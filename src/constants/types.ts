@@ -8,8 +8,7 @@ export type ProcessAction =
   | "logs"
   | "kill"
   | "clear"
-  | "write"
-  | "debug_preview";
+  | "write";
 
 export type ProcessStatus =
   | "running"

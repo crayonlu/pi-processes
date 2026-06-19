@@ -1,18 +1,9 @@
-import { ToolBody } from "@aliou/pi-utils-ui";
-import { StringEnum } from "@mariozechner/pi-ai";
-import type {
-  AgentToolResult,
-  ExtensionAPI,
-  Theme,
-  ToolRenderResultOptions,
-} from "@mariozechner/pi-coding-agent";
-import { Text } from "@mariozechner/pi-tui";
+import { StringEnum } from "@earendil-works/pi-ai";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { type Static, Type } from "typebox";
 import type { ProcessesDetails } from "../constants";
 import type { ProcessManager } from "../manager";
-import { executeAction, renderActionCall, renderActionResult } from "./actions";
-
-const DEBUG_PREVIEW_ENABLED = process.env.PI_PROCESSES_DEBUG_PREVIEW === "1";
+import { executeAction } from "./actions";
 
 const PROCESS_ACTIONS = [
   "start",
@@ -22,14 +13,12 @@ const PROCESS_ACTIONS = [
   "kill",
   "clear",
   "write",
-  ...(DEBUG_PREVIEW_ENABLED ? (["debug_preview"] as const) : []),
 ] as const;
 
 const ProcessesParams = Type.Object({
   action: StringEnum(PROCESS_ACTIONS, {
-    description: DEBUG_PREVIEW_ENABLED
-      ? "Action: start (run command), list (show all), output (get recent output), logs (get log file paths), kill (terminate), clear (remove finished), write (write to stdin), debug_preview (temporary UI preview, no side effects)"
-      : "Action: start (run command), list (show all), output (get recent output), logs (get log file paths), kill (terminate), clear (remove finished), write (write to stdin)",
+    description:
+      "Action: start (run command), list (show all), output (get recent output), logs (get log file paths), kill (terminate), clear (remove finished), write (write to stdin)",
   }),
   command: Type.Optional(
     Type.String({ description: "Command to run (required for start)" }),
@@ -73,12 +62,6 @@ const ProcessesParams = Type.Object({
     Type.Boolean({
       description:
         "Get a turn to react when process is killed by external signal (default: false). Note: killing via tool never triggers a turn.",
-    }),
-  ),
-  preview: Type.Optional(
-    StringEnum(["start", "list", "output", "logs", "error"] as const, {
-      description:
-        "For action=debug_preview only: which rendered result variant to preview (default: start)",
     }),
   ),
   logWatches: Type.Optional(
@@ -129,14 +112,10 @@ export function setupProcessesTools(pi: ExtensionAPI, manager: ProcessManager) {
 - kill: Terminate a process (requires 'id')
 - clear: Remove all finished processes from the list
 - write: Write to process stdin (requires 'id' and 'input', optional 'end' to close stdin)
-${
-  DEBUG_PREVIEW_ENABLED
-    ? "- debug_preview: Temporary renderer preview for process tool UIs (no process side effects)\n  - preview: start | list | output | logs | error (default: start)\n"
-    : ""
-}
+
 Important: You DON'T need to poll or wait for processes. Notifications arrive automatically based on your preferences. Start processes and continue with other work - you'll be informed if something requires attention.
 
-Note: User always sees process updates in the UI. The notify flags control whether YOU (the agent) get a turn to react (e.g. check results, fix code, restart).`,
+The notify flags control whether YOU (the agent) get a turn to react (e.g. check results, fix code, restart).`,
     promptSnippet:
       "Manage background processes without blocking the conversation",
     promptGuidelines: [
@@ -148,53 +127,11 @@ Note: User always sees process updates in the UI. The notify flags control wheth
 
     parameters: ProcessesParams,
 
-    async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
+    // ponytail: render hooks omitted — pi's default tool rendering is fine and
+    // avoids the @aliou/pi-utils-ui (ToolBody/ToolCallHeader) dependency.
+    // All tool output is plain text in result.content, which pi renders natively.
+    async execute(_toolCallId, params: ProcessesParamsType, _signal, _onUpdate, ctx) {
       return executeAction(params, manager, ctx);
-    },
-
-    renderCall(args: ProcessesParamsType, theme: Theme, _context) {
-      return renderActionCall(args, theme);
-    },
-
-    renderResult(
-      result: AgentToolResult<ProcessesDetails>,
-      options: ToolRenderResultOptions,
-      theme: Theme,
-      _context,
-    ) {
-      if (options.isPartial) {
-        return new Text(theme.fg("muted", "Process: running..."), 0, 0);
-      }
-
-      const { details } = result;
-
-      // Framework sets details to {} when tool throws.
-      // Detect by checking for missing expected fields.
-      if (!details?.action) {
-        const textBlock = result.content.find((c) => c.type === "text");
-        const errorMsg =
-          (textBlock?.type === "text" && textBlock.text) ||
-          "Tool execution failed";
-        return new Text(theme.fg("error", errorMsg), 0, 0);
-      }
-
-      if (!details.success) {
-        return new ToolBody(
-          {
-            fields: [
-              {
-                label: "Error",
-                value: theme.fg("error", details.message),
-                showCollapsed: true,
-              },
-            ],
-          },
-          options,
-          theme,
-        );
-      }
-
-      return renderActionResult(result, options, theme);
     },
   });
 }

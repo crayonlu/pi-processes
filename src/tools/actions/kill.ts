@@ -1,21 +1,8 @@
-import { ToolCallHeader } from "@aliou/pi-utils-ui";
-import type { Theme } from "@mariozechner/pi-coding-agent";
 import type { ExecuteResult } from "../../constants";
 import type { ProcessManager } from "../../manager";
 
 interface KillParams {
   id?: string;
-}
-
-export function renderKillCall(args: KillParams, theme: Theme): ToolCallHeader {
-  return new ToolCallHeader(
-    {
-      toolName: "Process",
-      action: "kill",
-      mainArg: args.id,
-    },
-    theme,
-  );
 }
 
 export async function executeKill(
@@ -55,35 +42,23 @@ export async function executeKill(
     const message = `Terminated "${proc.name}" (${proc.id})`;
     return {
       content: [{ type: "text", text: message }],
-      details: {
-        action: "kill",
-        success: true,
-        message,
-      },
+      details: { action: "kill", success: true, message },
     };
   }
 
   if (result.reason === "timeout") {
     const message =
       `SIGTERM timed out for "${proc.name}" (${proc.id}). ` +
-      "Run /ps and press x on terminate_timeout to force kill (SIGKILL).";
+      "The process may still be running in terminate_timeout state. Use kill again or SIGKILL manually if needed.";
     return {
       content: [{ type: "text", text: message }],
-      details: {
-        action: "kill",
-        success: false,
-        message,
-      },
+      details: { action: "kill", success: false, message },
     };
   }
 
   const message = `Failed to terminate "${proc.name}" (${proc.id})`;
   return {
     content: [{ type: "text", text: message }],
-    details: {
-      action: "kill",
-      success: false,
-      message,
-    },
+    details: { action: "kill", success: false, message },
   };
 }
